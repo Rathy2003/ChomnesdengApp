@@ -1,0 +1,200 @@
+﻿@model IEnumerable<BlogApp.Models.Category>
+@{
+    Layout = "_AdminLayout";
+}
+
+<div id="app">
+    <!-- Add and Edit Modal -->
+    <dialog ref="addModalRef" class="w-[550px] bg-white m-auto rounded p-5" id="addAndEditModal">
+        <div class="flex items-center justify-between border-b-2 border-[#43454914] pb-2">
+            <h2 class="text-bold text-xl">{{form_data.id ? 'កែប្រែ' : 'បង្កើត'}}ប្រភេទអត្ថបទ</h2>
+            <button v-on:click="closeModal" class="border border-transparent hover:border-black rounded p-[2px] cursor-pointer transition duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <form id="addAndEditFrm" v-on:submit.prevent="onSubmit" class="mt-3">
+            <div class="mb-3">
+                <label for="name" class="block mb-2">ឈ្មោះ</label>
+                <input v-on:input="errors.name = ''" v-model="form_data.name" class="border border-black px-3 py-2 rounded w-full" :class="{ 'border-red-500': errors.name != '' }" id="name" type="text" placeholder="សូមបញ្ចូលឈ្មោះប្រភេទអត្ថបទ">
+                <div class="text-red-500 mt-2" :class="{ 'hidden': errors.name  == '' }">
+                    {{errors.name}}
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="block mb-2">ការពិព័ណនា(មិនទាមទារ)</label>
+                <textarea v-model="form_data.description" class="border border-black px-3 py-2 rounded w-full" rows="10" id="description" placeholder="បញ្ចូលការពិព័ណនា"></textarea>
+            </div>
+        </form>
+
+        <div class="flex items-center gap-3 justify-end border-t-2 border-[#43454914] pt-3">
+            <button v-on:click="closeModal" class="px-5 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded">បោះបង់</button>
+            <button type="submit" form="addAndEditFrm" class="px-5 py-2 bg-black text-white rounded">រក្សារទុក</button>
+        </div>
+    </dialog>
+
+    <!-- Delete Confirm Modal -->
+     <dialog ref="deleteModalRef" class="w-[550px] bg-white m-auto rounded p-5">
+        <div class="flex items-center justify-between border-b-2 border-[#43454914] pb-2">
+            <h2 class="text-bold text-xl">បញ្ជាក់ការលុបប្រភេទអត្ថបទ</h2>
+            <button v-on:click="closeDeleteModal" class="border border-transparent hover:border-black rounded p-[2px] cursor-pointer transition duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="py-8">
+            <h3 class="text-2xl text-bold">តើអ្នកពិតជាចង់លុបប្រភេទអត្ថបទនេះមែនឬទេ?</h3>
+        </div>
+        <div class="flex items-center gap-3 justify-end border-t-2 border-[#43454914] pt-3">
+            <button v-on:click="closeDeleteModal" class="px-5 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded">បោះបង់</button>
+            <button v-on:click="deleteCategory" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white rounded">លុប</button>
+        </div>
+    </dialog>
+
+    <div class="flex items-center justify-between">
+        <h2 class="font-bold text-2xl">ប្រភេទអត្ដបទ</h2>
+        <button  v-on:click="openModal" id="newCategoryButton" class="bg-black hover:opacity-[0.8] px-3 py-2 rounded text-white cursor-pointer transition duration-200">បង្កើតប្រភេទអត្ថបទ</button>
+    </div>
+    <div class="mt-5" v-if="categories.length > 0">
+        <table class="w-full">
+            <thead class="bg-black text-white">
+                <tr>
+                    <th class="p-3 max-w-[20px]">ល.រ</th>
+                    <th class="p-3">ឈ្មោះ</th>
+                    <th class="p-3">ការពិព័ណនា</th>
+                    <th class="p-3">សកម្មភាព</th>
+                </tr>
+            </thead>
+            <tbody>
+                    <tr v-for="(category,index) in categories" :key="'category_'+index">
+                        <td class="px-3 py-1 border border-gray-500 text-center">{{index + 1}}</td>
+                        <td class="px-3 py-1 border border-gray-500">{{category.name}}</td>
+                        <td class="px-3 py-1 border border-gray-500" :class="category.description == '' ? 'text-gray-500' : ''">{{category.description || '-'}}</td>
+                        <td class="px-3 py-1 border border-gray-500">
+                            <div class="flex gap-3 justify-center items-center">
+                                <button v-on:click="onClickDelete(category)" class="px-3 py-2 rounded text-white bg-red-500 hover:bg-red-600 cursor-pointer">លុប</button>
+                                <button v-on:click="onClickEdit(category)" class="px-3 py-2 rounded text-white bg-blue-500 hover:bg-blue-600 cursor-pointer">កែប្រែ</button>
+                            </div>
+                        </td>
+                    </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <span v-if="categories.length == 0" class="text-4xl text-center absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
+        មិនមានទិន្នន័យនោះទេ
+    </span>
+</div>
+
+@section script{
+    <script>
+        const { createApp } = Vue
+
+        createApp({
+          created(){
+              this.fetchCategory()
+          },
+          data() {
+            return {
+              categories: [],
+              form_data:{
+                  id: null,
+                  name:'',
+                  description: ''
+              },
+              errors: {
+                  name: "",
+                  description: ""
+              }
+            }
+          },
+          methods:{
+              fetchCategory(){
+                  let self = this
+                  axios.get("/admin/GetAllCategory")
+                  .then(rp => {
+                      self.categories = rp.data.categories
+                  })
+              },
+              openModal(){
+                  this.$refs.addModalRef.showModal()
+              },
+              closeModal(){
+                  this.$refs.addModalRef.close()
+                  this.clearErrors()
+                  this.clearFormData()
+              },
+              closeDeleteModal(){
+                  this.$refs.deleteModalRef.close()
+                  this.form_data.id = null
+              },
+              clearErrors(){
+                  this.errors.name = ""
+                  this.errors.description = ""
+              },
+              clearFormData(){
+                  this.form_data.id = null
+                  this.form_data.name = ""
+                  this.form_data.description = ""
+              },
+              onSubmit(){
+                  const endpoint = this.form_data.id ? '@Url.RouteUrl("UpdateCategory")' : '@Url.RouteUrl("CreateCategory")'
+                  const input = {
+                      name: this.form_data.name,
+                      description: this.form_data.description
+                  }
+
+                  axios.post(endpoint,this.form_data.id ? this.form_data : input,{
+                      headers: {
+                          'Content-Type': 'application/json'
+                      }
+                  })
+                  .then(rp => {
+                      if(rp.data.success){
+                          this.fetchCategory()
+                          this.$refs.addModalRef.close()
+                          this.clearErrors()
+                          this.clearFormData()
+                      }else{
+                          this.errors.name = rp.data.message
+                      }
+                  })
+                  .catch(err => {
+                      console.log(err);
+                  })
+              },
+              onClickEdit(category){
+                  this.form_data.id = category.id
+                  this.form_data.name = category.name
+                  this.form_data.description = category.description
+                  this.openModal()
+              },
+              onClickDelete(category){
+                  this.form_data.id = category.id
+                  this.$refs.deleteModalRef.showModal()
+              },
+              deleteCategory(){
+                  let self = this
+                  axios.post('@Url.RouteUrl("DeleteArticle")',this.form_data,{
+                      headers: {
+                          'Content-Type': 'application/json'
+                      }
+                  })
+                  .then(rp => {
+                      if(rp.data.success){
+                          this.fetchCategory()
+                          this.closeDeleteModal()
+                      }
+                  })
+                  .catch(err => {
+                      console.log(err);
+                  })
+              }
+          }
+        }).mount('#app')
+    </script>
+}
+

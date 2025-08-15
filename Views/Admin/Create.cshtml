@@ -1,0 +1,237 @@
+﻿@model IEnumerable<BlogApp.Models.Category>
+@{
+    Layout = "_AdminLayout";
+}
+
+@section style{
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+}
+
+<div id="app">
+    <div class="flex items-center justify-between">
+        <h2 class="font-bold text-2xl">បង្កើតអត្ថបទ</h2>
+        <button v-on:click="createArticle" class="bg-black hover:opacity-[0.8] px-3 py-2 rounded text-white cursor-pointer transition duration-200">រក្សាទុក</button>
+    </div>
+
+    <!-- Success Message -->
+    <div v-if="success_message.open" class="flex items-center justify-between bg-green-500 text-white p-4 rounded my-4 hidden" :class="{'block': success_message.open}">
+        <span>{{ success_message.message }}</span>
+        <button v-on:click="success_message.open = false" class="cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="flex gap-5 mb-3">
+            <div class="w-[50%]">
+                <label for="title" class="block mb-2">ចំណងជើង</label>
+                <input v-on:input="errors.title = ''" id="title" v-model="form_data.title" class="border border-black rounded w-full px-3 py-2" :class="{ 'border-red-500': errors.title != '' }" type="text" placeholder="បញ្ចូលចំណងជើង">
+                <div v-if="errors.title != ''" class="text-red-500 mt-2">
+                    {{errors.title}}
+                </div>
+            </div>
+            <div class="w-[50%]">
+                <label for="image" class="block mb-2">រូបភាព</label>
+                <input v-on:change="onFileChange" id="image" class="border border-black rounded w-full px-3 py-2" :class="{ 'border-red-500': errors.image != '' }" type="file">
+                <div v-if="errors.image != ''" class="text-red-500 mt-2">
+                    {{errors.image}}
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="block mb-2">ការពិព័ណនា</label>
+            <select v-on:change="errors.category_id = ''" v-model="form_data.category_id" class="border border-black rounded w-full px-3 py-2 text-black" :class="{ 'border-red-500': errors.category_id != '' }">
+                <option value="" disabled selected>ជ្រើសរើសប្រភេទអត្ថបទ</option>
+                @foreach(var item in Model){
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </select>
+            <div v-if="errors.category_id != ''" class="text-red-500 mt-2">
+                {{errors.category_id}}
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="block mb-2">អត្ថបទ</label>
+            <div v-if="errors.content != ''" class="text-red-500 my-2">
+                {{errors.content}}
+            </div>
+            <div id="editor" class="!h-[800px] !text-[17px]">
+            </div>
+        </div>
+    </form>
+</div>
+
+@section script{
+    <script src="https://widget.cloudinary.com/v2.0/global/all.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script>
+        const { createApp } = Vue
+
+        createApp({
+            mounted(){
+                this.initQuill()
+            },
+            data() {
+            return {
+                quillRef:null,
+                form_data:{
+                    id: null,
+                    title:'',
+                    content: '',
+                    category_id:'',
+                    image:null
+                },
+                success_message:{
+                    open:false,
+                    message:''
+                },
+                file:null,
+                errors: {
+                    title: "",
+                    description: "",
+                    image: "",
+                    category_id: "",
+                    content: ""
+                }
+            }
+            },
+            methods:{
+                checkInputEmpty(){
+                    let isEmpty = false
+                    if(this.form_data.title.trim() == ''){
+                        this.errors.title = "សូមបញ្ចូលចំណងជើង"
+                        isEmpty = true
+                    }
+                    if(!this.file){
+                        this.errors.image = "សូម Upload រូបភាព"
+                        isEmpty = true
+                    }
+
+                    if(this.form_data.category_id == ''){
+                        this.errors.category_id = "សួមជ្រើសរើសប្រភេទសៀវភៅ"
+                        isEmpty = true
+                    }
+
+                    if(this.form_data.content.trim() == ''){
+                        this.errors.content = "សូមបញ្ចូលអត្ថបទ"
+                        isEmpty = true
+                    }
+
+                    return isEmpty
+                },
+                async uploadToCloudinary(file) {
+                    const cloudName = "doobpehmb";
+                    const uploadPreset = "blog_app";
+                    const fd = new FormData();
+
+                    fd.append("file", file);
+                    fd.append("upload_preset", uploadPreset);
+
+                    try {
+                        const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                            method: "POST",
+                            body: fd,
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.secure_url) {
+                            // Return both filename and URL
+                            return {
+                            original_filename: data.original_filename,
+                            secure_url: data.secure_url
+                            };
+                        } else {
+                            throw new Error(data.error?.message || "Upload failed");
+                        }
+                    }catch (err) {
+                        console.error("Cloudinary upload error:", err);
+                        return null;
+                    }
+                },
+                onFileChange(e){
+                    let fl = e.target.files[0]
+                    this.errors.image = ''
+                    if(fl)
+                        this.file = fl
+                },
+                initQuill(){
+                    this.quillRef = new Quill('#editor', {
+                        theme: 'snow',
+                        modules: {
+                            toolbar: [
+                                [{ header: [1, 2, 3, 4, 5, 6, false] }],
+                                ['bold', 'italic', 'underline'],
+                                ['image', 'code-block']
+                            ]
+                        },
+                        placeholder: 'បញ្ចូលអត្ថបទ',
+                    });
+
+                    this.quillRef.on('text-change', (range, oldRange, source) => {
+                        this.form_data.content = this.quillRef.getSemanticHTML()
+                        this.errors.content = ''
+                    })
+                },
+                clearForm(){
+                    this.form_data.title = ''
+                    this.form_data.content = ''
+                    this.form_data.category_id = ''
+                    this.form_data.image = null,
+                    this.file = null
+                    document.querySelector("#image").value = ""
+                    this.quillRef.root.innerHTML = ''
+                },
+                clearError(){
+                    this.errors.title =  "",
+                    this.errors.description = "",
+                    this.errors.image = "",
+                    this.errors.category_id = "",
+                    this.errors.content = ""
+                },
+                createArticle(){
+                    if(this.checkInputEmpty()){
+                        return
+                    }
+                    axios.post("CheckTitle",{
+                        title: this.form_data.title,
+                        categoryId:this.form_data.category_id
+                    }).then(async rp => {
+                        if(rp.data.success){
+                            const result = await this.uploadToCloudinary(this.file);
+                            const data = {
+                                title: this.form_data.title,
+                                content: this.form_data.content,
+                                categoryId: this.form_data.category_id,
+                                OrginalFilename: result.original_filename,
+                                ImageUrl:result.secure_url
+                            }
+
+                            axios.post("Create",data,{
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                }
+                            })
+                            .then(rp => {
+                                console.log(rp);
+                                if(rp.data.success){
+                                    this.clearForm()
+                                    this.clearError()
+                                    this.success_message.message = rp.data.message
+                                    this.success_message.open = true
+                                }
+                            })
+                            .catch(err => {
+                                console.log(err);
+                            })
+                        }else{ // this title is already exist
+                            this.errors.title = rp.data.message
+                        }
+                    })
+                },
+            
+            }
+        }).mount('#app')
+    </script>
+}
+

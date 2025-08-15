@@ -1,0 +1,13 @@
+﻿using BlogApp.DTO;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BlogApp.Components
+{
+    public class ArticleItemViewComponent: ViewComponent
+    {
+        public IViewComponentResult InvokeAsync(DisplayArticleDTO article)
+        {
+            return View(article);
+        }
+    }
+}

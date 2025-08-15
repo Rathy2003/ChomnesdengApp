@@ -1,0 +1,21 @@
+# ASP.NET Core build artifacts
+bin/
+obj/
+
+# User-specific files
+.vs/
+.vscode/
+
+# Secrets & env files
+.env
+secrets.json
+appsettings.Development.json
+appsettings.Production.json
+
+# Docker dev overrides
+docker-compose.override.yml
+docker-compose.override.*.yml
+
+# OS junk
+.DS_Store
+Thumbs.db

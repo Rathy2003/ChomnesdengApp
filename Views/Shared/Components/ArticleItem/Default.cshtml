@@ -1,0 +1,30 @@
+﻿@model IEnumerable<BlogApp.DTO.DisplayArticleDTO>
+
+<div>
+    @if(Model.Count() > 0)
+    {
+        @foreach (var article in Model)
+        {
+            <div class="article-card">
+                <div class="content-thumbnail" style="background-image: url(@article.Image);">
+                </div>
+                <div class="content-information">
+                    <h3><a class="hover:text-[var(--primary-color)]" asp-controller="ViewArticle" asp-action="Index" asp-route-slug="@article.Slug">@article.Title</a></h3>
+                    <div class="content-metadata mb-2">
+                        <span>@article.FormatCreatedAt</span>
+                        <span class="content-category">@article.CategoryName</span>
+                    </div>
+                    <span class="w-full text-truncate text-[15px] overflow-hidden break-all text-[var(--secondary-text-color)]">
+                        @article.Description
+                    </span>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="select-none text-2xl font-bold text-center absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
+            មិនមានអត្ថបទនោះទេ
+        </div>
+    }
+</div>

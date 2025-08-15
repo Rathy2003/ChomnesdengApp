@@ -1,0 +1,58 @@
+﻿
+@model BlogApp.Models.ViewArticleRelatedArticleViewModel
+@{
+    Layout = "_HomeLayout";
+}
+
+<div>
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 mb-5 text-[15px]">
+        <a class="text-[var(--primary-color)] hover:underline" href="/">ទំព័រដើម</a>
+        <span class="text-[var(--secondary-text-color)] select-none">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+        </span>
+        <a asp-controller="Home" asp-action="Category" asp-route-name="@Model.Article.CategoryName" class="text-[var(--primary-color)] hover:underline cursor-pointer">@Model.Article?.CategoryName</a>
+        <span class="text-[var(--secondary-text-color)] select-none">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+        </span>
+        <span class="text-gray-500">@Model.Article?.Title.ToLower()</span>
+
+    </div>
+
+    <div>
+        <h1 class="text-2xl font-bold">@Model.Article?.Title</h1>
+        <div class="text-gray-500 mt-2 flex items-center gap-3">
+            <span>កាលបរិច្ចេទ៖ @Model.Article?.CreatedAtDisplay</span>
+            <span>ប្រភេទ៖ @Model.Article?.CategoryName</span>
+        </div>
+    </div>
+    <div class="mt-5" style="line-break: anywhere">
+        @Html.Raw(Model.Article?.Content)
+    </div>
+</div>
+
+@section Sidebar{
+    <h1 class="text-2xl font-bold text-center border-b border-gray-500 pb-2">អត្ថបទពាក់ព័ន្ធ</h1>
+    <div class="flex flex-col gap-3 mt-4">
+        @if (Model.RelatedArticles.Count > 0)
+        {
+            @foreach (var relatedArticle in Model.RelatedArticles)
+            {
+                <div class="flex items-start gap-3">
+                    <div class="w-[64px] h-[64px] bg-[var(--secondary-color)] shadow" style="background-image: url(@relatedArticle.Image);background-position: center;background-size: cover;background-repeat: no-repeat">
+                    </div>
+                    <div>
+                        <h1 class="hover:text-[var(--primary-color)] cursor-pointer">@relatedArticle.Title</h1>
+                        <div class="text-gray-500 text-[13px] mt-1 flex items-center gap-3">
+                            <span>កាលបរិច្ចេទ៖ @relatedArticle.FormatCreatedAt</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+}

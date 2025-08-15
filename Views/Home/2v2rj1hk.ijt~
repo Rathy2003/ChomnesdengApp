@@ -1,0 +1,102 @@
+﻿@model ArticlesCategoriesViewModel
+@{
+    Layout = "_HomeLayout";
+    var currentAction = (string?)ViewContext.RouteData.Values["action"];
+    var currentName = (string?)ViewContext.RouteData.Values["name"];
+    var QueryString = (string?)Context.Request.Query["q"];
+}
+<div>
+    @if(QueryString != null)
+    {
+        <!-- Breadcrumb -->
+        <div class="flex items-center gap-2 mb-5 text-[15px]">
+            <a class="text-[var(--primary-color)] hover:underline" href="/" style="min-width: fit-content">ទំព័រដើម</a>
+            <span class="text-[var(--secondary-text-color)] select-none">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                </svg>
+            </span>
+            <span class="text-gray-500">ស្វែងរក</span>
+            <span class="text-[var(--secondary-text-color)] select-none">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                </svg>
+            </span>
+            <span class="text-gray-500">@QueryString</span>
+
+        </div>
+    }
+
+    <!-- Sections -->
+    <div class="text-2xl font-bold border-b border-gray-500 pb-2">
+        @if (@ViewContext.RouteData.Values["action"].ToString() == "Index")
+        {
+            @if(QueryString != null)
+            {
+                <h2>លទ្ធផលនៃ <q>@QueryString</q> </h2>
+            }
+            else
+            {
+                <h2>អត្ថបទថ្មីៗ</h2>
+            }
+        }
+        else
+        {
+            <h2>@ViewContext.RouteData.Values["name"].ToString()</h2>
+        }
+
+    </div>
+    <!-- End Sections -->
+    @if(Model.Articles.Count > 0)
+    {
+        @foreach (var article in Model.Articles)
+        {
+            
+            @await Component.InvokeAsync("ArticleItem", new
+            {
+                article=article    
+            })
+
+            @* <div class="content-card">
+                <div class="content-thumbnail" style="background-image: url(@article.Image);">
+                </div>
+                <div class="content-information">
+                    <h3><a class="hover:text-[var(--primary-color)]" asp-controller="ViewArticle" asp-action="Index" asp-route-slug="@article.Slug" >@article.Title</a></h3>
+                    <div class="content-metadata mb-2">
+                        <span>@article.FormatCreatedAt</span>
+                        <span class="content-category">@article.CategoryName</span>
+                    </div>
+                    <span class="w-full text-truncate text-[15px] overflow-hidden break-all text-[var(--secondary-text-color)]">
+                        @article.Description
+                    </span>
+                </div>
+            </div> *@
+        }
+    }
+    else
+    {
+        <div class="select-none text-2xl font-bold text-center absolute top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%]">
+            មិនមានអត្ថបទនោះទេ
+        </div>
+    }
+
+</div>
+
+
+@section Sidebar{
+    <h3 class="text-2xl font-bold text-center border-b border-gray-500 pb-2">ប្រភេទអត្ថបទ</h3>
+    <div class="mt-4">
+        <ul class="flex gap-5">
+        @foreach (var category in Model.Categories)
+        {
+            var isActive = !string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase) && string.Equals(currentName, category.Name, StringComparison.OrdinalIgnoreCase);
+                var backgroundColor = isActive ? "bg-[var(--primary-color)] text-white" : "bg-[var(--secondary-color)] hover:opacity-80 text-black";
+            <li class="text-md">
+                <a asp-controller="Home" asp-action="Category" asp-route-name="@category.Name" class='py-2 px-4 rounded block cursor-pointer @backgroundColor'>@category.Name <span>(@category.ArticleCount)</span></a>
+            </li>
+        }
+        </ul>
+    </div>
+}
+
+

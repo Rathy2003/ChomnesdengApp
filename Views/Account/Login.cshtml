@@ -1,0 +1,59 @@
+﻿@{
+    ViewData["Title"] = "ចូលគណនី";
+    Layout = null;
+}
+
+@model LoginModel
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <title></title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@100..900&display=swap" rel="stylesheet">
+         <script src="~/css/tailwind.css"></script>
+         <style>
+             body{
+                 font-family: "Noto Sans Khmer", sans-serif;
+                 font-optical-sizing: auto;
+                 font-style: normal;
+                 font-variation-settings: "wdth" 100;
+             }
+         </style>
+    </head>
+    <body class="h-[100dvh] flex items-center justify-center">
+        <div class="shadow min-w-[500px] p-8 rounded">
+            <h2 class="text-black font-bold text-2xl">ចូលគណនី</h2>
+            <form class="mt-3" method="post" asp-action="Login">
+                <div class="mb-3">
+                    <label for="Email" class="block mb-3">អាសយដ្ខានអ៊ីម៉ែល</label>
+                    <input class="border border-black rounded w-full px-3 py-2" asp-for="Email" type="text" id="email" name="email" placeholder="បញ្ចូលអាសយដ្ឋានអ៊ីម៉ែល"/>
+                    @if(Html.ValidationMessageFor(m => m.Email) != null)
+                    {
+                        <div class="text-red-500 mt-2">
+                            @Html.ValidationMessageFor(m => m.Email)
+                        </div>
+                    }
+                </div>
+                
+                <div class="mb-3">
+                    <label for="password" class="block mb-3">ពាក្យសម្ងាត់</label>
+                    <input class="border border-black rounded w-full px-3 py-2" asp-for="Password" type="password" id="password" name="password" placeholder="បញ្ចូលពាក្យសម្ងាត់"/>
+                    @if (Html.ValidationMessageFor(m => m.Password) != null)
+                    {
+                        <div class="text-red-500 mt-2">
+                            @Html.ValidationMessageFor(m => m.Password)
+                        </div>
+                    }
+                </div>
+                <div class="mb-3 flex justify-end gap-3">
+                    <label for="RememberMe">ចងចាំខ្ញុំ?</label>
+                    <input class="pt-2" asp-for="RememberMe" type="checkbox" id="remember" name="remember" />
+                </div>
+                <div class="mt-5 flex justify-end">
+                    <button class="bg-black hover:bg-black/75 cursor-pointer text-white px-8 py-2 rounded" type="submit">ចូល</button>
+                </div>
+            </form>
+        </div>
+    </body>
+</html>

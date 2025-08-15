@@ -1,0 +1,22 @@
+﻿@using BlogApp.DTO
+@model IEnumerable<DisplayCategoryDTO>
+
+@{
+    var currentAction = (string?)ViewContext.RouteData.Values["action"];
+    var currentName = (string?)ViewContext.RouteData.Values["name"];
+}
+<ul class="flex flex-col gap-2">
+    @foreach (var c in Model)
+    {
+        var isActive = !string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase) && string.Equals(currentName, c.Name, StringComparison.OrdinalIgnoreCase);
+        var textColor = isActive ? "text-[var(--primary-color)]" : "text-black";
+        <li>
+            <a asp-controller="Home"
+               asp-action="Category"
+               asp-route-name="@c.Name"
+               class="block @textColor hover:text-[var(--primary-color)] text-xl border-b border-b-[dimgray] pb-2">
+                @c.Name
+            </a>
+        </li>
+    }
+</ul>

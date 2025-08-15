@@ -1,0 +1,119 @@
+﻿@{
+    Layout = "_AdminLayout";
+}
+
+<div id="app">
+
+    <!-- Delete Confirm Modal -->
+    <dialog ref="deleteModalRef" class="w-[550px] bg-white m-auto rounded p-5">
+        <div class="flex items-center justify-between border-b-2 border-[#43454914] pb-2">
+            <h2 class="text-bold text-xl">បញ្ជាក់ការលុបអត្ថបទ</h2>
+            <button v-on:click="closeDeleteModal" class="border border-transparent hover:border-black rounded p-[2px] cursor-pointer transition duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="py-8">
+            <h3 class="text-2xl text-bold">តើអ្នកពិតជាចង់លុបអត្ថបទនេះមែនឬទេ?</h3>
+        </div>
+        <div class="flex items-center gap-3 justify-end border-t-2 border-[#43454914] pt-3">
+            <button v-on:click="closeDeleteModal" class="px-5 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded">បោះបង់</button>
+            <button v-on:click="deleteArticle" class="px-5 py-2 bg-red-500 hover:bg-red-600 text-white rounded">លុប</button>
+        </div>
+    </dialog>
+
+    <div class="flex items-center justify-between">
+        <h2 class="font-bold text-2xl">អត្ថបទ</h2>
+        <a asp-controller="Admin"  asp-action="create" class="bg-black hover:opacity-[0.8] px-3 py-2 rounded text-white cursor-pointer transition duration-200">បង្កើតអត្ថបទ</a>
+    </div>
+    <div class="mt-5" v-if="articles.length > 0">
+        <table class="w-full">
+            <thead class="bg-black text-white">
+                <tr>
+                    <th class="p-3 max-w-[20px]">ល.រ</th>
+                    <th class="p-3 w-[80px]">រូបភាព</th>
+                    <th class="p-3">ចំណងជើង</th>
+                    <th class="p-3">ប្រភេទសៀវភៅ</th>
+                    <th class="p-3">ស្ថានភាព</th>
+                    <th class="p-3">សកម្មភាព</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(article,index) in articles" :key="'article_'+index">
+                    <td class="px-3 py-1 border border-gray-500 text-center">{{index + 1}}</td>
+                    <td class="px-3 py-1 border border-gray-500 text-center">
+                        <img :src="article.imageUrl" class="rounded w-[64px] h-[64px] object-contain" alt="">
+                    </td>
+                    <td class="px-3 py-1 border border-gray-500">{{article.title}}</td>
+                    <td class="px-3 py-1 border border-gray-500 text-center">{{article.categoryName}}</td>
+                    <td class="px-3 py-1 border border-gray-500 text-center"><span class="text-white py-[5px] px-3 rounded" :class="article.status ? 'bg-green-500' : 'bg-red-500'">{{article.status ? "បង្ហាញ" : "មិនបង្ហាញ"}}</span></td>
+                    <td class="px-3 py-1 border border-gray-500">
+                        <div class="flex gap-3 justify-center items-center">
+                            <button v-on:click="onClickDelete(article)" class="px-3 py-2 rounded text-white bg-red-500 hover:bg-red-600 cursor-pointer">លុប</button>
+                            <button v-on:click="onClickEdit(article)" class="px-3 py-2 rounded text-white bg-blue-500 hover:bg-blue-600 cursor-pointer">កែប្រែ</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+@section script{
+    <script>
+        const { createApp } = Vue
+
+        createApp({
+          created(){
+              this.fetchArticle()
+          },
+          data() {
+            return {
+              articles: [],
+              form_data:{
+                  id: null,
+              },
+            }
+          },
+          methods:{
+              fetchArticle(){
+                  let self = this
+                  axios.get("/admin/GetAllArticle")
+                  .then(rp => {
+                      self.articles = rp.data.articles
+                  })
+              },
+              closeDeleteModal(){
+                  this.$refs.deleteModalRef.close()
+                  this.form_data.id = null
+              },
+              onClickEdit(article){
+              },
+              onClickDelete(article){
+                  this.form_data.id = article.id
+                  this.$refs.deleteModalRef.showModal()
+              },
+              deleteArticle(){
+                  let self = this
+                  axios.post("/Admin/Article/Delete",this.form_data,{
+                      headers: {
+                          'Content-Type': 'application/json'
+                      }
+                  })
+                  .then(rp => {
+                        console.log(rp);
+                      // if(rp.data.success){
+                      //     this.fetchArticle()
+                      //     this.closeDeleteModal()
+                      // }
+                  })
+                  .catch(err => {
+                      console.log(err);
+                  })
+              }
+          }
+        }).mount('#app')
+    </script>
+}

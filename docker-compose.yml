@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:17
+    container_name: blog_db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  blog:
+    build: .
+    image: tornrathy/blogapp:latest
+    container_name: blog_app
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+    ports:
+      - "80:80"              # public website on port 80
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Host=db;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Cloudinary__CloudName: "${CLOUDINARY_CLOUD}"
+      Cloudinary__ApiKey: "${CLOUDINARY_KEY}"
+      Cloudinary__ApiSecret: "${CLOUDINARY_SECRET}"
+      # Admin seed (override defaults)
+      Admin__Email: "${ADMIN_EMAIL}"
+      Admin__Password: "${ADMIN_PASSWORD}"
+      Admin__Role: "Admin"
+
+volumes:
+  pgdata:
